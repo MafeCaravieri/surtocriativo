@@ -44,5 +44,37 @@ main=function(){baseMain();const x=items.get(page),b=$("#body");if(!b){document.
  b.after(btn("sair do foco",()=>document.body.classList.remove("focus"),"exit"))};
 const listSide=side;
 side=function(){listSide();const l=all("page").filter(x=>x.proj===proj);document.querySelectorAll("#side .item").forEach((e,i)=>{if(l[i]?.type==="cap")e.append(el("small",{textContent:l[i].status||"rascunho"}))})};
+// -- vira travessão enquanto se digita
+document.addEventListener("input",e=>{const t=e.target;if(e.data!=="-"||!t.matches("textarea,#title,#pname"))return;const c=t.selectionStart;if(t.value.slice(c-2,c)==="--")t.setRangeText("—",c-2,c,"end")},true);
 addEventListener("keydown",e=>{if(e.key==="Escape")document.body.classList.remove("focus")});
+draw();
+// exportar como folha de caderno (.jpg)
+async function notebook(title,list){
+ if(!downloads)return say("download indisponível aqui");
+ await Promise.all(['36px Lora','bold 36px Lora','800 60px "Bricolage Grotesque"'].map(f=>document.fonts.load(f))).catch(()=>{});
+ const W=1080,H=1350,LH=56,X=150,MAX=W-X-70,g=document.createElement("canvas").getContext("2d");
+ const font=b=>(b?"bold ":"")+"36px Lora, Georgia, serif",head='800 60px "Bricolage Grotesque", sans-serif';
+ const wrap=(t,f,max)=>{g.font=f;const out=[];let line="";for(const w of t.split(" ")){const next=line?line+" "+w:w;if(g.measureText(next).width<=max){line=next;continue}if(line)out.push(line);line="";for(const ch of w){if(g.measureText(line+ch).width>max){out.push(line);line=""}line+=ch}}out.push(line);return out};
+ const rows=[];list.forEach((x,i)=>{if(i)rows.push({t:""});
+  if(x.title&&x.title!==title)wrap(x.title,font(true),MAX).forEach(t=>rows.push({t,b:true}));
+  x.body.split("\n").forEach(l=>{let b=false,t=l;
+   if(x.type==="chat"||x.type==="post"){if(!l.trim())return;const r=parse(l);t=(r.who?r.who+": ":"")+r.msg+(r.time?"  ("+r.time+")":"")}
+   else{const[c,v]=size(l);t=v;b=c==="h1"||c==="h2"}
+   wrap(t,font(b),MAX).forEach(t=>rows.push({t,b}))})});
+ if(!rows.some(r=>r.t.trim()))return say("escreva algo antes de baixar");
+ const titles=wrap(title||"sem título",head,MAX),top=90+titles.length*72+50,pages=[];
+ for(let i=0;i<rows.length;){const first=!pages.length,n=Math.floor((H-(first?top:110)-60)/LH);pages.push(rows.slice(i,i+n));i+=n}
+ const make=i=>{const c=Object.assign(document.createElement("canvas"),{width:W,height:H}),k=c.getContext("2d"),start=i?110:top;
+  k.fillStyle="#fffdf7";k.fillRect(0,0,W,H);k.fillStyle="#c8d8f0";for(let y=start+LH;y<H-30;y+=LH)k.fillRect(0,y,W,2);
+  k.fillStyle="#f2a0b8";k.fillRect(115,0,3,H);k.fillStyle="#e4d9f7";for(const y of[200,675,1150]){k.beginPath();k.arc(55,y,22,0,7);k.fill()}
+  k.fillStyle="#2e2447";if(!i){k.font=head;titles.forEach((t,j)=>k.fillText(t,X,130+j*72))}
+  pages[i].forEach((r,j)=>{k.font=font(r.b);k.fillText(r.t,X,start+LH*(j+1)-12)});
+  k.font="24px sans-serif";k.fillStyle="#736891";k.fillText((i+1)+"/"+pages.length,W-90,H-20);
+  c.toBlob(b=>save(safe(title)+(pages.length>1?"-"+(i+1):"")+".jpg",b),"image/jpeg",.92)};
+ if(pages.length===1)return make(0);
+ modal("Baixe cada folha",...pages.map((_,i)=>btn("folha "+(i+1),()=>make(i))))}
+const jpgSide=side;
+side=function(){jpgSide();const p=items.get(proj);if(p&&downloads)$("#side").append(btn("baixar história como caderno (.jpg)",()=>notebook(p.title,all("page").filter(x=>x.proj===p.id&&x.type!=="ficha"&&x.type!=="ideia")),"c4"))};
+const jpgMain=main;
+main=function(){jpgMain();const x=items.get(page);if($("#body")&&downloads)$("#main").append(btn("baixar esta página como caderno (.jpg)",()=>notebook(x.title,[x]),"c4"))};
 draw();
