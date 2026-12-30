@@ -37,3 +37,21 @@ textarea#body{min-height:340px;resize:vertical;font:17px/1.75 Lora,Georgia,serif
 .time{display:block;font-size:11px;opacity:.7;text-align:right}
 .tools button{padding:5px 11px}
 @media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}.cols.editing .side{display:none}.cols:not(.editing) .main{display:none}.back{display:inline-block}}
+.book{width:96px;min-height:124px;border-radius:6px 14px 14px 6px;border-left:8px solid #0002;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow-wrap:anywhere}
+.book span{font-size:30px}.book.on{border:3px solid var(--hi);border-left-width:8px}
+.dot{width:30px;height:30px;padding:0}
+select{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px}
+#bar input{flex:1;min-width:160px;width:auto}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:5}
+.app{padding-bottom:90px}
+dialog{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:22px;width:min(420px,86vw)}
+dialog[open]{display:flex;flex-direction:column;gap:10px}
+.sheet{white-space:pre-wrap;background:var(--bg);border-radius:14px;padding:12px}
+.chathead{font-weight:800;text-align:center;padding:10px;border-radius:18px 18px 4px 4px}
+.exit{display:none}
+body.focus .app>header,body.focus #bar,body.focus #shelf,body.focus .side,body.focus .main>:not(#body):not(.exit){display:none}
+body.focus .cols{grid-template-columns:minmax(0,1fr)}body.focus .exit{display:block}body.focus textarea#body{min-height:75vh}
+body[data-mood=romance]{--m:#e0517f}body[data-mood=misterio]{--m:#4a62c0}body[data-mood=fantasia]{--m:#2f9e7a}
+body[data-mood]:not([data-mood=""]){--bg:color-mix(in srgb,var(--m) 12%,var(--card));--line:color-mix(in srgb,var(--m) 28%,var(--card));--hi:color-mix(in srgb,var(--m) 70%,var(--ink))}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:20;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
